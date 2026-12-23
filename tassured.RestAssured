@@ -1,0 +1,50 @@
+[1mdiff --git a/pom.xml b/pom.xml[m
+[1mindex 0a20466..f3d5fb6 100644[m
+[1m--- a/pom.xml[m
+[1m+++ b/pom.xml[m
+[36m@@ -27,6 +27,19 @@[m
+             <version>3.27.7</version>[m
+             <scope>test</scope>[m
+         </dependency>[m
+[32m+[m[32m        <!-- Source: https://mvnrepository.com/artifact/io.rest-assured/rest-assured -->[m
+[32m+[m[32m        <dependency>[m
+[32m+[m[32m            <groupId>io.rest-assured</groupId>[m
+[32m+[m[32m            <artifactId>rest-assured</artifactId>[m
+[32m+[m[32m            <version>5.5.6</version>[m
+[32m+[m[32m            <scope>test</scope>[m
+[32m+[m[32m        </dependency>[m
+[32m+[m[32m        <!-- Source: https://mvnrepository.com/artifact/tools.jackson.core/jackson-databind -->[m
+[32m+[m[32m        <dependency>[m
+[32m+[m[32m            <groupId>tools.jackson.core</groupId>[m
+[32m+[m[32m            <artifactId>jackson-databind</artifactId>[m
+[32m+[m[32m            <version>3.3.0</version>[m
+[32m+[m[32m        </dependency>[m
+     </dependencies>[m
+ [m
+     <build>[m
+[1mdiff --git a/src/test/java/io/github/silius124/booker/PasswordValidatorTest.java b/src/test/java/io/github/silius124/booker/PasswordValidatorTest.java[m
+[1mindex 31c474e..bfdcc9e 100644[m
+[1m--- a/src/test/java/io/github/silius124/booker/PasswordValidatorTest.java[m
+[1m+++ b/src/test/java/io/github/silius124/booker/PasswordValidatorTest.java[m
+[36m@@ -29,7 +29,7 @@[m [mpublic class PasswordValidatorTest {[m
+ [m
+         boolean result = validator.isValid(password);[m
+ [m
+[31m-        assertThat(result).isEqualTo(expected);[m
+[32m+[m[32m        assertThat(result).as("Пароль длиной %d символов", length).isEqualTo(expected);[m
+     }[m
+ [m
+     @ParameterizedTest[m
+[1mdiff --git a/src/test/java/io/github/silius124/booker/UsernameValidatorTest.java b/src/test/java/io/github/silius124/booker/UsernameValidatorTest.java[m
+[1mindex 2a1dd55..2070683 100644[m
+[1m--- a/src/test/java/io/github/silius124/booker/UsernameValidatorTest.java[m
+[1m+++ b/src/test/java/io/github/silius124/booker/UsernameValidatorTest.java[m
+[36m@@ -29,7 +29,7 @@[m [mpublic class UsernameValidatorTest {[m
+ [m
+         boolean result = usernameValidator.isValid(username);[m
+ [m
+[31m-        assertThat(result).isEqualTo(expected);[m
+[32m+[m[32m        assertThat(result).as("Username длиной %d символов", length).isEqualTo(expected);[m
+     }[m
+ [m
+ [m

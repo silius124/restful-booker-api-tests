@@ -29,7 +29,7 @@ public class UsernameValidatorTest {
 
         boolean result = usernameValidator.isValid(username);
 
-        assertThat(result).isEqualTo(expected);
+        assertThat(result).as("Username длиной %d символов", length).isEqualTo(expected);
     }
 
 
