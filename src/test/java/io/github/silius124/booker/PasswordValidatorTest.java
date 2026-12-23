@@ -29,7 +29,7 @@ public class PasswordValidatorTest {
 
         boolean result = validator.isValid(password);
 
-        assertThat(result).isEqualTo(expected);
+        assertThat(result).as("Password длиной %d символов", length).isEqualTo(expected);
     }
 
     @ParameterizedTest
