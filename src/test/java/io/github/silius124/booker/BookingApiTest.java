@@ -1,11 +1,19 @@
 package io.github.silius124.booker;
 
+import io.github.silius124.booker.api.BookingClient;
+import io.github.silius124.booker.api.Specs;
+import io.github.silius124.booker.config.Config;
+import io.github.silius124.booker.data.TestData;
+import io.github.silius124.booker.model.Booking;
+import io.github.silius124.booker.model.CreateBookingResponse;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static io.restassured.RestAssured.given;
@@ -13,64 +21,42 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.*;
 
 public class BookingApiTest {
-    private static final String JSON = "application/json";
+    private final BookingClient client = new BookingClient();
 
     @BeforeAll
     static void setUp() {
-        RestAssured.baseURI = "https://restful-booker.herokuapp.com";
         RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
+    }
+
+    @AfterEach
+    void cleanUp() {
+        client.deleteCreated();
     }
 
     @Test
     void pingReturnsCreated() {
-        given()
-                .when()
-                .get("/ping")
-                .then()
-                .statusCode(201);
+        client.ping().then().statusCode(201);
     }
 
     @Test
     void bookingListIsNotEmpty() {
-        given()
-                .accept(JSON)
-                .when()
-                .get("/booking")
+        client.getBookings()
                 .then()
                 .statusCode(200)
-                .contentType(ContentType.JSON)
+                .spec(Specs.jsonResponse())
                 .body("size()", greaterThan(0))
                 .body("bookingid", everyItem(notNullValue()));
     }
 
     @Test
     void createdBookingIsSavedAndCanBeFetched() {
-        Booking booking = new Booking("Test", "User", 111, true,
-                new BookingDates("2027-01-01", "2027-01-05"), "Breakfast");
+        Booking booking = TestData.sampleBooking();
 
-        CreateBookingResponse created = given()
-                .contentType(ContentType.JSON)
-                .accept(JSON)
-                .body(booking)
-                .when()
-                .post("/booking")
-                .then()
-                .statusCode(200)
-                .extract().as(CreateBookingResponse.class);
+        CreateBookingResponse created = client.create(booking);
 
         assertThat(created.bookingid()).isPositive();
         assertThat(created.booking()).isEqualTo(booking);
-
-
-        Booking fetch = given()
-                .accept(JSON)
-                .when()
-                .get("/booking/{id}", created.bookingid())
-                .then()
-                .statusCode(200)
-                .extract().as(Booking.class);
-
-        assertThat(fetch).isEqualTo(booking);
+        assertThat(client.get(created.bookingid())).isEqualTo(booking);
     }
 
     @Test
@@ -86,25 +72,51 @@ public class BookingApiTest {
                             }
                 """;
 
-         given()
-                .contentType(ContentType.JSON)
-                .accept(JSON)
+        given()
+                .spec(Specs.request())
                 .body(booking)
                 .when()
                 .post("/booking")
-                .then().log().all()
+                .then()
                 .statusCode(allOf(greaterThanOrEqualTo(400), lessThan(500)));
 
     }
 
-    @ParameterizedTest
+    @ParameterizedTest(name = "id {0} - 404")
     @ValueSource(ints = {-1, 0, 999999999})
     void bookingWithNegativeAndNotExistingIdReturnsNotFound(int id) {
-        given()
-                .accept(JSON)
-                .when()
-                .get("/booking/{id}", id)
+        client.getRaw(id)
                 .then()
                 .statusCode(404);
     }
+
+    @Test
+    void deleteBookingIsNotFoundAnymore() {
+        int id = client.create(TestData.sampleBooking()).bookingid();
+
+        client.deleteRaw(id).then().statusCode(201);
+        client.getRaw(id).then().statusCode(404);
+    }
+
+    @Test
+    void getAuthReturnToken(){
+        client.auth(Config.USERNAME, Config.PASSWORD)
+                .then()
+                .body("token", is(notNullValue()));
+    }
+
+    @ParameterizedTest(name = "{0} / {1} -> токена нет")
+    @CsvSource({
+            "admin, passwordWrong",
+            "usernameWrong, password123"
+    })
+    void getTokenAuthWithWrongPasswordOrUsernameNotReturnToken(String username, String password){
+        client.auth(username, password)
+                .then()
+                .statusCode(200)
+                .body("token", nullValue())
+                .body("reason", equalTo("Bad credentials"));
+    }
+
+
 }
