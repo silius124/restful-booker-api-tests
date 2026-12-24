@@ -1,7 +1,14 @@
 # Баг репорт
-1. Название: При POST запросе на создание букинга без обязательного поля firstname(судя по поведению) возвращает 500 вместо 4xx.
-2. Дата и окружение: 23.12.2026, RestAssured, Windows 11, "https://restful-booker.herokuapp.com", Content-type: application/json; Accept: application/json
-3. Шаги: 
+
+**ID:** BUG-001
+
+**Github Issue:** [#1](https://github.com/silius124/restful-booker-api-tests/issues/6)
+
+**Название:** При POST запросе на создание букинга без обязательного поля firstname(судя по поведению) возвращает 500 вместо 4xx.
+
+**Дата и окружение:** 23.12.2026, RestAssured, Windows 11, "https://restful-booker.herokuapp.com", Content-type: application/json; Accept: application/json
+
+**Шаги:** 
    1. создать тело запроса
     ```
        {
@@ -16,9 +23,12 @@
       }
     ```
    2. Отправить его в POST /booking.
-4. Ожидаемый ответ: должно вернуть 4xx так как отправляются неверные данные значит ошибка клиента например 400.
-5. Фактический ответ: 500 Internal Server Error, Воспроизводится 3/3
-6. Приложение:
+
+**Ожидаемый ответ:** должно вернуть 4xx так как отправляются неверные данные значит ошибка клиента например 400.
+
+**Фактический ответ:** 500 Internal Server Error, Воспроизводится 3/3
+
+**Приложение:**
 ```
    HTTP/1.1 500 Internal Server Error
 content-length: 21
@@ -70,5 +80,7 @@ x-powered-by: Express
 
 Internal Server Error
 ```
-7. - Severity: Minor, так как не мешает пользоваться сервисом и при правильном использовании все работает правильно
-   - Priority: Low, никак не мешает бизнесу.
+
+**Severity:** Minor, так как не мешает пользоваться сервисом и при правильном использовании все работает правильно.
+
+**Priority:** Low, никак не мешает бизнесу.
