@@ -1,4 +1,4 @@
-package io.github.silius124.booker;
+package io.github.silius124.booker.model;
 
 public record Booking(String firstname, String lastname, int totalprice, boolean depositpaid, BookingDates bookingdates, String additionalneeds) {
 }
