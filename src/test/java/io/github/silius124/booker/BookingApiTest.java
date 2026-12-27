@@ -5,16 +5,21 @@ import io.github.silius124.booker.api.Specs;
 import io.github.silius124.booker.config.Config;
 import io.github.silius124.booker.data.TestData;
 import io.github.silius124.booker.model.Booking;
+import io.github.silius124.booker.model.BookingDates;
 import io.github.silius124.booker.model.CreateBookingResponse;
 import io.restassured.RestAssured;
-import io.restassured.http.ContentType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.util.Map;
+import java.util.stream.Stream;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,6 +27,14 @@ import static org.hamcrest.Matchers.*;
 
 public class BookingApiTest {
     private final BookingClient client = new BookingClient();
+
+    static Stream<Arguments> invalidCredentials(){
+        return Stream.of(
+                Arguments.of(Config.USERNAME, "wrongPassword"),
+                Arguments.of("wrongUsername", Config.PASSWORD)
+        );
+    }
+
 
     @BeforeAll
     static void setUp() {
@@ -60,7 +73,7 @@ public class BookingApiTest {
     }
 
     @Test
-    @Disabled("BUG: POST /booking без firstname возвращает 500, ожидается 4xx")
+    @Disabled("BUG #6: POST /booking без firstname возвращает 500, ожидается 4xx")
     void createdBookingWithoutFirstnameReturnsClientError() {
         String booking = """
                  {
@@ -99,18 +112,16 @@ public class BookingApiTest {
     }
 
     @Test
-    void getAuthReturnToken(){
+    void getAuthReturnToken() {
         client.auth(Config.USERNAME, Config.PASSWORD)
                 .then()
-                .body("token", is(notNullValue()));
+                .statusCode(200)
+                .body("token", notNullValue());
     }
 
     @ParameterizedTest(name = "{0} / {1} -> токена нет")
-    @CsvSource({
-            "admin, passwordWrong",
-            "usernameWrong, password123"
-    })
-    void getTokenAuthWithWrongPasswordOrUsernameNotReturnToken(String username, String password){
+    @MethodSource("invalidCredentials")
+    void getTokenAuthWithWrongPasswordOrUsernameNotReturnToken(String username, String password) {
         client.auth(username, password)
                 .then()
                 .statusCode(200)
