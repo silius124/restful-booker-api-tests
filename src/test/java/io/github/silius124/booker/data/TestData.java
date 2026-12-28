@@ -10,4 +10,8 @@ public final class TestData {
     public static Booking sampleBooking(){
         return new Booking("Test", "User", 111, true, new BookingDates("2027-01-01", "2027-01-05"), "Breakfast");
     }
+
+    public static Booking updateBooking(){
+        return new Booking("Samw", "Update", 123, false, new BookingDates("2027-02-01", "2027-02-03"), "Dinner");
+    }
 }

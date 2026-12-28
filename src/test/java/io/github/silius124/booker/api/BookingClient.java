@@ -91,4 +91,39 @@ public class BookingClient {
                 .post("/auth");
 
     }
+
+    public Response update(int id, Booking booking) {
+        return given()
+                .spec(Specs.request())
+                .cookie("token", token())
+                .body(booking)
+                .when()
+                .put("/booking/{id}", id);
+    }
+
+    public Response update(int id, Object body, String token){
+        return given()
+                .spec(Specs.request())
+                .cookie("token", token)
+                .body(body)
+                .when()
+                .put("/booking/{id}", id);
+    }
+    public Response patch(int id, Object body, String token){
+        return given()
+                .spec(Specs.request())
+                .cookie("token", token)
+                .body(body)
+                .when()
+                .patch("/booking/{id}", id);
+    }
+
+    public Response patch(int id, Map<String, Object> fields) {
+        return given()
+                .spec(Specs.request())
+                .cookie("token", token())
+                .body(fields)
+                .when()
+                .patch("/booking/{id}", id);
+    }
 }
